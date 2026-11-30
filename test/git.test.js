@@ -120,9 +120,19 @@ test(
       guest,
       "-c",
       "core.hooksPath=/dev/null",
+      "branch",
+      "guest-other",
+    ]);
+    connection.capture([
+      "git",
+      "-C",
+      guest,
+      "-c",
+      "core.hooksPath=/dev/null",
       "push",
       "origin",
       "guest-work",
+      "guest-other",
     ]);
     agentbox("fetch", name);
     assert.equal(
@@ -140,11 +150,12 @@ test(
     git("init", "--bare", "--initial-branch=main", published);
     git("remote", "add", "origin", published);
     git("config", "core.hooksPath", "/dev/null");
-    agentbox("publish", name, "guest-work");
-    assert.equal(
-      git("rev-parse", `refs/remotes/agentbox/${name}/guest-work`),
-      git("--git-dir", published, "rev-parse", "refs/heads/guest-work"),
-    );
+    agentbox("publish", name, "guest-work", "guest-other");
+    for (const branch of ["guest-work", "guest-other"])
+      assert.equal(
+        git("rev-parse", `refs/remotes/agentbox/${name}/${branch}`),
+        git("--git-dir", published, "rev-parse", `refs/heads/${branch}`),
+      );
     assert.equal(git("rev-parse", "HEAD"), original);
     assert.equal(
       readFileSync(join(host, "work.txt"), "utf8"),

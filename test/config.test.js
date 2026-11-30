@@ -97,9 +97,20 @@ test("configuration is strict and command argv after -- is untouched", (t) => {
     "--vm",
     "child-option",
   ]);
-  assert.equal(
-    parseArguments(["git", "publish", "project", "main", "--force"]).values
-      .force,
-    true,
-  );
+  const publish = parseArguments([
+    "git",
+    "publish",
+    "project",
+    "main",
+    "release",
+    "--force",
+  ]);
+  assert.equal(publish.values.force, true);
+  assert.deepEqual(publish.positionals, [
+    "git",
+    "publish",
+    "project",
+    "main",
+    "release",
+  ]);
 });

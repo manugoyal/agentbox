@@ -67,19 +67,22 @@ export async function exchange(
   return runChild(git, args, { env: connection.env, stdio: "inherit" });
 }
 
-/** Fetch one exchange, then publish its branch using the host checkout's origin. */
+/** Fetch one exchange, then publish its branches using the host checkout's origin. */
 export async function publish(
   connection: Connection,
   name: string,
-  branch: string,
+  branches: string[],
   force = false,
 ): Promise<number> {
   const git = findExecutable("git") ?? fail("Git is required on the host");
-  const checked = spawnSync(git, ["check-ref-format", "--branch", branch], {
-    env: process.env,
-    stdio: "ignore",
-  });
-  if (checked.error || checked.status !== 0) fail("invalid Git branch name");
+  for (const branch of branches) {
+    const checked = spawnSync(git, ["check-ref-format", "--branch", branch], {
+      env: process.env,
+      stdio: "ignore",
+    });
+    if (checked.error || checked.status !== 0)
+      fail(`invalid Git branch name: ${branch}`);
+  }
   const fetched = await exchange(connection, "fetch", name);
   if (fetched !== 0) return fetched;
   return runChild(
@@ -89,7 +92,10 @@ export async function publish(
       ...(force ? ["--force"] : []),
       "--",
       "origin",
-      `refs/remotes/agentbox/${name}/${branch}:refs/heads/${branch}`,
+      ...branches.map(
+        (branch) =>
+          `refs/remotes/agentbox/${name}/${branch}:refs/heads/${branch}`,
+      ),
     ],
     { env: process.env, stdio: "inherit" },
   );

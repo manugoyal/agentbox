@@ -317,15 +317,18 @@ git switch -c my-work origin/main
 git push
 ```
 
-From the host checkout, publish that branch directly to its normal `origin`:
+From the host checkout, publish one or more branches directly to its normal
+`origin`:
 
 ```sh
 agentbox git publish project my-work
+# Publish several branches with one command.
+agentbox git publish project my-work another-branch
 # Add --force to overwrite a non-fast-forward branch.
-agentbox git publish project my-work --force
+agentbox git publish project my-work another-branch --force
 ```
 
-This fetches the exchange branch and pushes it using the host's Git credentials,
+This fetches the exchange branches and pushes them using the host's Git credentials,
 without checking it out or sending write credentials into the VM.
 
 To inspect the branch before publishing it, fetch the exchange manually. Its

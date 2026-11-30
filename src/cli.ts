@@ -22,8 +22,8 @@ export const HELP = `Usage:
   agentbox git init NAME              Create a bare exchange repository in the VM
   agentbox git push NAME [REFSPEC]    Push from this host checkout to the exchange
   agentbox git fetch NAME             Fetch into refs/remotes/agentbox/NAME/*
-  agentbox git publish NAME BRANCH    Fetch a branch and push it to host origin
-                                      (use --force to overwrite the remote branch)
+  agentbox git publish NAME BRANCH... Fetch branches and push them to host origin
+                                      (use --force to overwrite remote branches)
   agentbox docker publish IMAGE       Publish a guest image with host credentials
 
 Options:
@@ -185,25 +185,26 @@ export async function run(args = process.argv.slice(2)): Promise<number> {
     );
   }
   if (action === "git") {
-    const [, operation, name, refspec] = positionals;
+    const [, operation, name, ...operands] = positionals;
     if (operation === "publish") {
-      if (!name || !refspec || positionals.length !== 4)
-        fail("use git publish NAME BRANCH");
+      if (!name || operands.length === 0)
+        fail("use git publish NAME BRANCH [BRANCH...]");
       return publish(
         new Lima(config).connection(),
         name,
-        refspec,
+        operands,
         values.force,
       );
     }
+    const refspec = operands[0];
     if (
       !operation ||
       !name ||
-      positionals.length > 4 ||
+      operands.length > 1 ||
       (refspec && operation !== "push")
     )
       fail(
-        "use git init NAME, git push NAME [REFSPEC], git fetch NAME, or git publish NAME BRANCH",
+        "use git init NAME, git push NAME [REFSPEC], git fetch NAME, or git publish NAME BRANCH [BRANCH...]",
       );
     return exchange(new Lima(config).connection(), operation, name, refspec);
   }
