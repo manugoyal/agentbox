@@ -60,9 +60,11 @@ agentbox vm start
 agentbox vm status
 ```
 
-The defaults give the VM 75% of the host's CPUs and RAM and a 200 GiB virtual
-disk. Resource and port settings are applied when the VM is created. To edit an
-existing VM, stop it and use Agentbox's dedicated Lima home:
+The defaults give the VM 75% of the host's CPUs and RAM, a 200 GiB virtual
+disk, and a 16 GiB swap file. The swap file consumes space on the virtual disk,
+not additional host RAM. Resource and port settings are applied when the VM is
+created. To edit an existing VM, stop it and use Agentbox's dedicated Lima
+home:
 
 ```sh
 agentbox vm stop

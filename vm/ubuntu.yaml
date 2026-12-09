@@ -45,6 +45,16 @@ provision:
     script: |
       #!/bin/bash
       set -euo pipefail
+      if [ ! -e /swapfile ]; then
+        fallocate -l 16G /swapfile
+        chmod 0600 /swapfile
+        mkswap /swapfile
+      fi
+      chmod 0600 /swapfile
+      swapon --show=NAME --noheadings --raw | grep -Fqx /swapfile || \
+        swapon /swapfile
+      grep -Fqx '/swapfile none swap sw 0 0' /etc/fstab || \
+        echo '/swapfile none swap sw 0 0' >> /etc/fstab
       if [ ! -e /var/lib/agentbox/provision-v1.done ]; then
         export DEBIAN_FRONTEND=noninteractive
         export NEEDRESTART_MODE=a

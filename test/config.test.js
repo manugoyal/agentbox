@@ -23,6 +23,8 @@ test("machine shares become concrete resources and explicit localhost ports", ()
   assert.equal(doc.vmType, "vz");
   assert.deepEqual(doc.mounts, []);
   assert.equal(doc.ssh.forwardAgent, false);
+  assert.match(doc.provision[0].script, /fallocate -l 16G \/swapfile/);
+  assert.match(doc.provision[0].script, /\/swapfile none swap sw 0 0/);
   assert.equal(doc.portForwards.length, 3);
   assert.deepEqual(doc.portForwards[0], {
     guestPort: 3000,
